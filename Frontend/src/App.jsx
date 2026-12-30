@@ -1,9 +1,34 @@
 /* eslint-disable react-hooks/static-components */
 import { useState } from 'react'
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import './App.css'
+import Navbar from './components/Navbar'
+import Hero from './components/Hero'
+import Card from './components/Card'
+import Footer from './components/Footer'
 
 function App() {
-  const [page, setPage] = useState('landing')
+  const navigate = useNavigate()
+const location = useLocation()
+
+const paths = {
+  landing: '/',
+  login: '/login',
+  dashboard: '/dashboard',
+  assessment: '/assessment',
+  map: '/knowledge-map',
+  path: '/learning-path',
+  profile: '/profile',
+  support: '/support'
+}
+
+const page = Object.keys(paths).find(
+  key => paths[key] === location.pathname
+) || 'landing'
+
+function setPage(value) {
+  navigate(paths[value] || '/')
+}
   const [selected, setSelected] = useState('')
   const [question, setQuestion] = useState(0)
   const [profileName, setProfileName] = useState('Ansh Gupta')
@@ -56,6 +81,22 @@ function App() {
       </aside>
     )
   }
+  function AppLayout({ children }) {
+  return (
+    <>
+      <Navbar setPage={setPage} variant="app" />
+
+      <div className="app-layout">
+        <Sidebar />
+        <main className="main-content">
+          {children}
+        </main>
+      </div>
+
+      <Footer />
+    </>
+  )
+}
 
   function Header({ title, subtitle }) {
     return (
@@ -74,84 +115,39 @@ function App() {
   function Landing() {
   return (
     <div className="landing">
-      <nav className="landing-nav">
-        <h2><span>P</span> PreLearnX</h2>
+      <Navbar setPage={setPage} />
 
-        <div className="nav-links">
-          <a href="#how">How it works</a>
-          <a href="#features">Features</a>
-          <a href="#about">About</a>
-          <button onClick={() => setPage('login')}>Get Started</button>
-        </div>
-      </nav>
-
-      <section className="landing-hero">
-        <div className="landing-copy">
-          <small>LEARN SMARTER, NOT HARDER</small>
-
-          <h1>
-            Understand before
-            <br />
-            you learn.
-          </h1>
-
-          <p>
-            Find your knowledge gaps, understand concept connections
-            and follow a personalised learning path designed for you.
-          </p>
-
-          <div className="landing-actions">
-            <button onClick={() => setPage('login')}>
-              Get Started →
-            </button>
-            <a href="#how">Discover how it works</a>
-          </div>
-        </div>
-
-        <div className="hero-art">
-          <div className="map-card">
-            <h3>Knowledge Map</h3>
-            <div className="map-node">Functions</div>
-            <div className="map-line"></div>
-            <div className="map-node active-node">Derivatives</div>
-            <div className="map-line"></div>
-            <div className="map-node">Gradient Descent</div>
-            <p>Your concepts, connected.</p>
-          </div>
-        </div>
-      </section>
+      <Hero setPage={setPage} />
 
       <section className="journey-section" id="how">
         <small>YOUR LEARNING JOURNEY</small>
         <h2>A learning journey built around you</h2>
         <p>From knowledge gaps to confident learning — all in one place.</p>
-
         <div className="journey-cards" id="features">
-          <div className="journey-card">
-            <span className="badge purple">01</span>
-            <h3>Check your knowledge</h3>
-            <p>Quick assessments reveal what you already know.</p>
-          </div>
+         <Card
+             number="01"
+             color="purple"
+             title="Check your knowledge"
+             description="Quick assessments reveal what you already know."
+         />
 
-          <div className="journey-card">
-            <span className="badge green">02</span>
-            <h3>See concept connections</h3>
-            <p>Understand how different topics build on one another.</p>
-          </div>
+         <Card
+             number="02"
+             color="green"
+             title="See concept connections"
+             description="Understand how different topics build on one another."
+         />
 
-          <div className="journey-card">
-            <span className="badge orange">03</span>
-            <h3>Follow your learning path</h3>
-            <p>Get clear next steps based on your learning gaps.</p>
-          </div>
-        </div>
+         <Card
+             number="03"
+             color="orange"
+             title="Follow your learning path"
+             description="Get clear next steps based on your learning gaps."
+         />
+         </div>
       </section>
 
-      <footer className="landing-footer" id="about">
-        <h3>PreLearnX</h3>
-        <p>Understand Before You Learn.</p>
-        <span>© 2026 PreLearnX. All rights reserved.</span>
-      </footer>
+      <Footer />
     </div>
   )
 }
@@ -162,7 +158,6 @@ function App() {
           <h2><span>◆</span> PreLearnX</h2>
           <h1>Learn <span>Smarter,</span><br />Not Harder</h1>
           <p>Identify knowledge gaps, explore concept connections and follow your personalised learning path.</p>
-
           <div className="login-benefit">✦ Track Your Progress</div>
           <div className="login-benefit">✥ Visualize Dependencies</div>
           <div className="login-benefit">✦ Get AI-Powered Guidance</div>
@@ -396,7 +391,7 @@ function App() {
 
           <h3 style={{ marginBottom: '20px' }}>Personal Information</h3>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <div className="profile-fields">
             <div>
               <p>Full Name</p>
               <input
@@ -495,20 +490,69 @@ function App() {
 
   if (page === 'landing') return <Landing />
   if (page === 'login') return <Login />
-
   return (
-    <div className="app-layout">
-      <Sidebar />
-      <main className="main-content">
-        {page === 'dashboard' && <Dashboard />}
-        {page === 'assessment' && <Assessment />}
-        {page === 'map' && <KnowledgeMap />}
-        {page === 'path' && <LearningPath />}
-        {page === 'profile' && <Profile />}
-        {page === 'support' && <Support />}
-      </main>
-    </div>
-  )
+  <Routes>
+    <Route path="/" element={<Landing />} />
+
+    <Route path="/login" element={<Login />} />
+
+    <Route
+      path="/dashboard"
+      element={
+        <AppLayout>
+          <Dashboard />
+        </AppLayout>
+      }
+    />
+
+    <Route
+      path="/assessment"
+      element={
+        <AppLayout>
+          <Assessment />
+        </AppLayout>
+      }
+    />
+
+    <Route
+      path="/knowledge-map"
+      element={
+        <AppLayout>
+          <KnowledgeMap />
+        </AppLayout>
+      }
+    />
+
+    <Route
+      path="/learning-path"
+      element={
+        <AppLayout>
+          <LearningPath />
+        </AppLayout>
+      }
+    />
+
+    <Route
+      path="/profile"
+      element={
+        <AppLayout>
+          <Profile />
+        </AppLayout>
+      }
+    />
+
+    <Route
+      path="/support"
+      element={
+        <AppLayout>
+          <Support />
+        </AppLayout>
+      }
+    />
+
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>
+)
 }
 
 export default App
